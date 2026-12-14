@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Simulador de Crédito Móvil</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0284c7">
+  <style>
+    :root { --primary: #0284c7; --dark: #0f172a; --bg: #f1f5f9; --card: #ffffff; --border: #cbd5e1; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #1e293b; padding-bottom: 40px; }
+    .header { background: var(--dark); color: white; padding: 16px; text-align: center; position: sticky; top: 0; z-index: 10; }
+    .header h1 { margin: 0; font-size: 1.15rem; }
+    .container { max-width: 600px; margin: 0 auto; padding: 12px; }
+    .card { background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .card h2 { margin: 0 0 12px 0; font-size: 0.95rem; color: var(--primary); border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; text-transform: uppercase; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: #475569; }
+    .field input, .field select { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; background: #f8fafc; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .res-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #e2e8f0; font-size: 0.9rem; }
+    .res-row.highlight { font-weight: 700; font-size: 1.05rem; color: var(--dark); background: #e0f2fe; padding: 8px; border-radius: 6px; border: none; margin-top: 4px; }
+    .btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-wa { background: #16a34a; color: white; }
+    .btn-sec { background: #e2e8f0; color: #334155; font-size: 0.85rem; padding: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.75rem; margin-top: 8px; }
+    th, td { border: 1px solid #cbd5e1; padding: 5px 4px; text-align: right; }
+    th { background: #f1f5f9; text-align: center; font-weight: 700; }
+    td:first-child, th:first-child { text-align: center; }
+    #login-screen { position: fixed; inset: 0; background: var(--dark); color: white; display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px; }
+    .login-box { background: #1e293b; padding: 24px; border-radius: 16px; width: 100%; max-width: 360px; text-align: center; }
+    .login-box input { width: 100%; padding: 12px; border-radius: 8px; border: none; margin: 14px 0; font-size: 1.1rem; text-align: center; text-transform: uppercase; }
+    .print-only { display: none; }
+    @media print {
+      body { background: white; padding: 0; }
+      .no-print, .header { display: none !important; }
+      .print-only { display: block; }
+      .container { max-width: 100%; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #94a3b8; margin-bottom: 10px; page-break-inside: avoid; }
+      .table-card { page-break-inside: auto; }
+      tr { page-break-inside: avoid; }
+      .firmas { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 50px; text-align: center; font-size: 0.85rem; }
+      .linea-firma { border-top: 1px solid #000; padding-top: 6px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="login-screen">
+    <div class="login-box">
+      <h2 style="margin-top:0;">Acceso Exclusivo Asesores</h2>
+      <p style="font-size:0.85rem; color:#94a3b8;">Ingresa el código interno de tu equipo (SANFRA2026) para activar el simulador.</p>
+      <input type="password" id="pass-input" placeholder="Código de equipo">
+      <button class="btn btn-primary" onclick="verificarClave()">Ingresar</button>
+      <p id="login-err" style="color:#f87171; font-size:0.85rem; display:none; margin-top:10px;">Código incorrecto</p>
+    </div>
+  </div>
+
+  <div class="header no-print">
+    <h1>Simulador de Crédito Móvil</h1>
+  </div>
+
+  <div class="container">
+    <div class="print-only" style="text-align:center; margin-bottom:12px;">
+      <h2 style="margin:0; font-size:1.15rem;">PROFORMA DE CRÉDITO Y TABLA DE AMORTIZACIÓN REFERENCIAL</h2>
+      <p style="margin:2px 0; font-size:0.8rem; color:#475569;">Documento informativo elaborado para el socio / solicitante — Fecha: <span id="p-fecha"></span></p>
+    </div>
+
+    <div class="card no-print">
+      <h2>1. Datos del Socio y Crédito</h2>
+      <div class="field">
+        <label>Socio / Cliente</label>
+        <input type="text" id="socio" value="Socio / Cliente Ejemplo" oninput="calcular()">
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Línea de Crédito</label>
+          <select id="linea" onchange="calcular()"></select>
+        </div>
+        <div class="field">
+          <label>Tipo de Operación</label>
+          <select id="operacion" onchange="calcular()"></select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Monto Solicitado ($)</label>
+          <input type="number" id="monto" value="5000" min="100" step="50" oninput="calcular()">
+        </div>
+        <div class="field">
+          <label>Plazo Total (Meses)</label>
+          <input type="number" id="plazo" value="24" min="1" max="180" oninput="calcular()">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Frecuencia de Pago</label>
+          <select id="frecuencia" onchange="calcular()">
+            <option value="1">Mensual</option>
+            <option value="2">Bimestral</option>
+            <option value="3">Trimestral</option>
+            <option value="6">Semestral</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Sistema Amortización</label>
+          <select id="sistema" onchange="calcular()">
+            <option value="Frances">Francés (Cuota Fija)</option>
+            <option value="Aleman">Alemán (Cuota Decreciente)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Tasa Especial % (Opcional)</label>
+          <input type="number" id="tasa-especial" placeholder="Ej: 12.5" step="0.01" oninput="calcular()">
+        </div>
+        <div class="field">
+          <label>Asesor de Crédito</label>
+          <input type="text" id="asesor" value="Asesor Comercial" oninput="calcular()">
+        </div>
+      </div>
+    </div>
+
+    <div class="card print-only">
+      <h2>Condiciones Generales de la Propuesta</h2>
+      <div class="grid-2" style="font-size:0.85rem;">
+        <div><strong>Socio:</strong> <span id="p-socio"></span></div>
+        <div><strong>Asesor:</strong> <span id="p-asesor"></span></div>
+        <div><strong>Línea:</strong> <span id="p-linea"></span></div>
+        <div><strong>Operación:</strong> <span id="p-operacion"></span></div>
+        <div><strong>Monto Aprobado:</strong> <span id="p-monto"></span></div>
+        <div><strong>Plazo / Cuotas:</strong> <span id="p-plazo"></span></div>
+        <div><strong>Frecuencia:</strong> <span id="p-frecuencia"></span></div>
+        <div><strong>Sistema:</strong> <span id="p-sistema"></span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Resumen de Descuentos, Desembolso y Cuotas</h2>
+      <div class="res-row"><span>Tasa Nominal Anual:</span><strong id="r-tasa">0.00%</strong></div>
+      <div class="res-row"><span>TEA Máxima Referencial:</span><span id="r-tea">0.00%</span></div>
+      <div class="res-row"><span>Seguro Desgravamen (Mensual):</span><span id="r-desg">0.054%</span></div>
+      <div class="res-row"><span>Número Total de Cuotas:</span><strong id="r-cuotas">0</strong></div>
+      <div class="res-row"><span>(-) Retención Reservas:</span><span id="r-reservas">$0.00</span></div>
+      <div class="res-row"><span>(-) Contribución SOLCA (0.5%):</span><span id="r-solca">$0.00</span></div>
+      <div class="res-row highlight"><span>MONTO LÍQUIDO A RECIBIR:</span><span id="r-liquido">$0.00</span></div>
+      <div class="res-row highlight" style="background:#dcfce7;"><span>CUOTA FIJA / PRIMERA CUOTA:</span><span id="r-cuota">$0.00</span></div>
+      <div class="res-row"><span>Total Intereses + Seguro:</span><span id="r-int-seg">$0.00</span></div>
+      <div class="res-row"><span>Total General a Pagar:</span><strong id="r-total">$0.00</strong></div>
+
+      <div class="no-print" style="margin-top:12px;">
+        <button class="btn btn-wa" onclick="window.print()">📄 Generar Proforma PDF / Compartir</button>
+        <button class="btn btn-sec" onclick="toggleTarifario()">⚙️ Editar Tarifario Mensual</button>
+      </div>
+    </div>
+
+    <div class="card no-print" id="panel-tarifario" style="display:none;">
+      <h2>Tarifario Mensual Editable (%)</h2>
+      <p style="font-size:0.8rem; color:#64748b;">Modifica las tasas nominales anuales aquí. Se guardarán en este dispositivo.</p>
+      <div id="lista-tarifario"></div>
+      <button class="btn btn-primary" onclick="guardarTarifario()">Guardar Cambios</button>
+      <button class="btn btn-sec" onclick="resetTarifario()">Restaurar Valores Originales</button>
+    </div>
+
+    <div class="card table-card">
+      <h2>3. Cronograma Referencial de Pagos</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>N°</th>
+              <th>Saldo Ini.</th>
+              <th>Capital</th>
+              <th>Interés</th>
+              <th>Seg. Desg.</th>
+              <th>Cuota Tot.</th>
+              <th>Saldo Fin.</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-body"></tbody>
