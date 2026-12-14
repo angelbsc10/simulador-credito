@@ -131,7 +131,7 @@
         </table>
       </div>
       <p style="font-size:0.75rem; color:#64748b; margin-top:10px;">Nota: Esta tabla es de carácter informativo y referencial. Los valores finales están sujetos a aprobación crediticia y fecha exacta de desembolso.</p>
-            <div class="print-only firmas">
+      <div class="print-only firmas">
         <div><div class="linea-firma"><strong>Asesor de Crédito</strong><br><span id="f-asesor"></span></div></div>
         <div><div class="linea-firma"><strong>Socio / Solicitante</strong><br><span id="f-socio"></span><br>Recibí Conforme</div></div>
       </div>
@@ -192,11 +192,9 @@
       const sistema = document.getElementById('sistema').value;
       const tasaEsp = parseFloat(document.getElementById('tasa-especial').value);
       const tasaAnual = (!isNaN(tasaEsp) && tasaEsp > 0) ? tasaEsp : linea.tasa;
-
       document.getElementById('r-tasa').innerText = tasaAnual.toFixed(2) + '%';
       document.getElementById('r-tea').innerText = linea.tea.toFixed(2) + '%';
       document.getElementById('r-desg').innerText = linea.desg.toFixed(3) + '%';
-
       const socio = document.getElementById('socio').value.trim() || '______________________';
       const asesor = document.getElementById('asesor').value.trim() || '______________________';
       const freqTxt = document.getElementById('frecuencia').options[document.getElementById('frecuencia').selectedIndex].text;
@@ -205,21 +203,14 @@
       document.getElementById('p-linea').innerText = linea.nombre; document.getElementById('p-operacion').innerText = op.nombre;
       document.getElementById('p-frecuencia').innerText = freqTxt; document.getElementById('p-sistema').innerText = sistema;
       document.getElementById('f-socio').innerText = socio; document.getElementById('f-asesor').innerText = asesor;
-
       if (monto <= 0 || plazo <= 0) {
-        document.getElementById('r-cuotas').innerText = '0';
-        document.getElementById('r-reservas').innerText = '$0.00';
-        document.getElementById('r-solca').innerText = '$0.00';
-        document.getElementById('r-liquido').innerText = '$0.00';
-        document.getElementById('r-cuota').innerText = '$0.00';
-        document.getElementById('r-int-seg').innerText = '$0.00';
-        document.getElementById('r-total').innerText = '$0.00';
-        document.getElementById('tabla-body').innerHTML = '';
-        document.getElementById('p-monto').innerText = '$0.00';
-        document.getElementById('p-plazo').innerText = '0 meses';
+        document.getElementById('r-cuotas').innerText = '0'; document.getElementById('r-reservas').innerText = '$0.00';
+        document.getElementById('r-solca').innerText = '$0.00'; document.getElementById('r-liquido').innerText = '$0.00';
+        document.getElementById('r-cuota').innerText = '$0.00'; document.getElementById('r-int-seg').innerText = '$0.00';
+        document.getElementById('r-total').innerText = '$0.00'; document.getElementById('tabla-body').innerHTML = '';
+        document.getElementById('p-monto').innerText = '$0.00'; document.getElementById('p-plazo').innerText = '0 meses';
         return;
       }
-
       const numCuotas = Math.max(1, Math.ceil(plazo / freq));
       const iInt = (tasaAnual / 100) / 12 * freq;
       const iDesg = (linea.desg / 100) * freq;
@@ -245,16 +236,11 @@
         htmlTabla += '<tr><td>' + n + '</td><td>' + fmt(saldoIni) + '</td><td>' + fmt(capital) + '</td><td>' + fmt(interes) + '</td><td>' + fmt(seguro) + '</td><td><strong>' + fmt(cuota) + '</strong></td><td>' + fmt(saldo) + '</td></tr>';
       }
       htmlTabla += '<tr style="background:#f1f5f9;font-weight:700;"><td>TOT</td><td>-</td><td>' + fmt(monto) + '</td><td>' + fmt(totalInt) + '</td><td>' + fmt(totalDesg) + '</td><td>' + fmt(totalCuota) + '</td><td>$0.00</td></tr>';
-      document.getElementById('r-cuotas').innerText = numCuotas;
-      document.getElementById('r-reservas').innerText = fmt(reservas);
-      document.getElementById('r-solca').innerText = fmt(solca);
-      document.getElementById('r-liquido').innerText = fmt(liquido);
-      document.getElementById('r-cuota').innerText = fmt(primeraCuota);
-      document.getElementById('r-int-seg').innerText = fmt(totalInt + totalDesg);
-      document.getElementById('r-total').innerText = fmt(totalCuota);
-      document.getElementById('tabla-body').innerHTML = htmlTabla;
-      document.getElementById('p-monto').innerText = fmt(monto);
-      document.getElementById('p-plazo').innerText = plazo + ' meses (' + numCuotas + ' cuotas)';
+      document.getElementById('r-cuotas').innerText = numCuotas; document.getElementById('r-reservas').innerText = fmt(reservas);
+      document.getElementById('r-solca').innerText = fmt(solca); document.getElementById('r-liquido').innerText = fmt(liquido);
+      document.getElementById('r-cuota').innerText = fmt(primeraCuota); document.getElementById('r-int-seg').innerText = fmt(totalInt + totalDesg);
+      document.getElementById('r-total').innerText = fmt(totalCuota); document.getElementById('tabla-body').innerHTML = htmlTabla;
+      document.getElementById('p-monto').innerText = fmt(monto); document.getElementById('p-plazo').innerText = plazo + ' meses (' + numCuotas + ' cuotas)';
     }
     function toggleTarifario() { const p = document.getElementById('panel-tarifario'); p.style.display = p.style.display === 'none' ? 'block' : 'none'; }
     function renderEditorTarifario() {
