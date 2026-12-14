@@ -6,6 +6,8 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Simulador de Crédito Móvil</title>
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="./logo.png">
+  <link rel="apple-touch-icon" href="./logo.png">
   <meta name="theme-color" content="#0284c7">
   <style>
     :root { --primary: #0284c7; --dark: #0f172a; --bg: #f1f5f9; --card: #ffffff; --border: #cbd5e1; }
@@ -52,7 +54,7 @@
     <div class="login-box">
       <h2 style="margin-top:0;">Acceso Exclusivo Asesores</h2>
       <p style="font-size:0.85rem; color:#94a3b8;">Ingresa el código interno de tu equipo para activar el simulador.</p>
-    <input type="text" id="pass-input" placeholder="Código de equipo">
+      <input type="text" id="pass-input" placeholder="Código de equipo">
       <button class="btn btn-primary" onclick="verificarClave()">Ingresar</button>
       <p id="login-err" style="color:#f87171; font-size:0.85rem; display:none; margin-top:10px;">Código incorrecto</p>
     </div>
@@ -65,15 +67,14 @@
     </div>
     <div class="card no-print">
       <h2>1. Datos del Socio y Crédito</h2>
-      <div class="field"><label>Socio / Cliente</label><input type="text" id="socio" placeholder="Nombre del socio" oninput="calcular()">
-</div>
+      <div class="field"><label>Socio / Cliente</label><input type="text" id="socio" placeholder="Nombre del socio" oninput="calcular()"></div>
       <div class="grid-2">
         <div class="field"><label>Línea de Crédito</label><select id="linea" onchange="calcular()"></select></div>
         <div class="field"><label>Tipo de Operación</label><select id="operacion" onchange="calcular()"></select></div>
       </div>
       <div class="grid-2">
-        <div class="field"><label>Monto Solicitado ($)</label><input type="number" id="monto" value="5000" min="100" step="50" oninput="calcular()"></div>
-        <div class="field"><label>Plazo Total (Meses)</label><input type="number" id="plazo" value="24" min="1" max="180" oninput="calcular()"></div>
+        <div class="field"><label>Monto Solicitado ($)</label><input type="number" id="monto" placeholder="Ej: 5000" min="1" step="50" oninput="calcular()"></div>
+        <div class="field"><label>Plazo Total (Meses)</label><input type="number" id="plazo" placeholder="Ej: 24" min="1" max="180" oninput="calcular()"></div>
       </div>
       <div class="grid-2">
         <div class="field"><label>Frecuencia de Pago</label><select id="frecuencia" onchange="calcular()"><option value="1">Mensual</option><option value="2">Bimestral</option><option value="3">Trimestral</option><option value="6">Semestral</option></select></div>
@@ -81,7 +82,7 @@
       </div>
       <div class="grid-2">
         <div class="field"><label>Tasa Especial % (Opcional)</label><input type="number" id="tasa-especial" placeholder="Ej: 12.5" step="0.01" oninput="calcular()"></div>
-        <div class="field"><label>Asesor de Crédito</label><input type="text" id="asesor" value="Asesor Comercial" oninput="calcular()"></div>
+        <div class="field"><label>Asesor de Crédito</label><input type="text" id="asesor" placeholder="Nombre del asesor" oninput="calcular()"></div>
       </div>
     </div>
     <div class="card print-only">
@@ -132,7 +133,6 @@
       <p style="font-size:0.75rem; color:#64748b; margin-top:10px;">Nota: Esta tabla es de carácter informativo y referencial. Los valores finales están sujetos a aprobación crediticia y fecha exacta de desembolso.</p>
       <div class="print-only firmas">
         <div><div class="linea-firma"><strong>Asesor de Crédito</strong><br><span id="f-asesor"></span></div></div>
-        <div><div class="linea-firma"><strong>Socio / Solicitante</strong><br><span id="f-socio"></span><br>Recibí Conforme</div></div>
         ```html
   <script>
     const CLAVE_EQUIPO = "SANFRA2026";
@@ -184,11 +184,39 @@
       const linea = lineas[document.getElementById('linea').value];
       const op = OPERACIONES[document.getElementById('operacion').value];
       const monto = parseFloat(document.getElementById('monto').value) || 0;
-      const plazo = parseInt(document.getElementById('plazo').value) || 1;
+      const plazo = parseInt(document.getElementById('plazo').value) || 0;
       const freq = parseInt(document.getElementById('frecuencia').value) || 1;
       const sistema = document.getElementById('sistema').value;
       const tasaEsp = parseFloat(document.getElementById('tasa-especial').value);
       const tasaAnual = (!isNaN(tasaEsp) && tasaEsp > 0) ? tasaEsp : linea.tasa;
+
+      document.getElementById('r-tasa').innerText = tasaAnual.toFixed(2) + '%';
+      document.getElementById('r-tea').innerText = linea.tea.toFixed(2) + '%';
+      document.getElementById('r-desg').innerText = linea.desg.toFixed(3) + '%';
+
+      const socio = document.getElementById('socio').value.trim() || '______________________';
+      const asesor = document.getElementById('asesor').value.trim() || '______________________';
+      const freqTxt = document.getElementById('frecuencia').options[document.getElementById('frecuencia').selectedIndex].text;
+      document.getElementById('p-fecha').innerText = new Date().toLocaleDateString('es-EC');
+      document.getElementById('p-socio').innerText = socio; document.getElementById('p-asesor').innerText = asesor;
+      document.getElementById('p-linea').innerText = linea.nombre; document.getElementById('p-operacion').innerText = op.nombre;
+      document.getElementById('p-frecuencia').innerText = freqTxt; document.getElementById('p-sistema').innerText = sistema;
+      document.getElementById('f-socio').innerText = socio; document.getElementById('f-asesor').innerText = asesor;
+
+      if (monto <= 0 || plazo <= 0) {
+        document.getElementById('r-cuotas').innerText = '0';
+        document.getElementById('r-reservas').innerText = '$0.00';
+        document.getElementById('r-solca').innerText = '$0.00';
+        document.getElementById('r-liquido').innerText = '$0.00';
+        document.getElementById('r-cuota').innerText = '$0.00';
+        document.getElementById('r-int-seg').innerText = '$0.00';
+        document.getElementById('r-total').innerText = '$0.00';
+        document.getElementById('tabla-body').innerHTML = '';
+        document.getElementById('p-monto').innerText = '$0.00';
+        document.getElementById('p-plazo').innerText = '0 meses';
+        return;
+      }
+
       const numCuotas = Math.max(1, Math.ceil(plazo / freq));
       const iInt = (tasaAnual / 100) / 12 * freq;
       const iDesg = (linea.desg / 100) * freq;
@@ -214,9 +242,6 @@
         htmlTabla += '<tr><td>' + n + '</td><td>' + fmt(saldoIni) + '</td><td>' + fmt(capital) + '</td><td>' + fmt(interes) + '</td><td>' + fmt(seguro) + '</td><td><strong>' + fmt(cuota) + '</strong></td><td>' + fmt(saldo) + '</td></tr>';
       }
       htmlTabla += '<tr style="background:#f1f5f9;font-weight:700;"><td>TOT</td><td>-</td><td>' + fmt(monto) + '</td><td>' + fmt(totalInt) + '</td><td>' + fmt(totalDesg) + '</td><td>' + fmt(totalCuota) + '</td><td>$0.00</td></tr>';
-      document.getElementById('r-tasa').innerText = tasaAnual.toFixed(2) + '%';
-      document.getElementById('r-tea').innerText = linea.tea.toFixed(2) + '%';
-      document.getElementById('r-desg').innerText = linea.desg.toFixed(3) + '%';
       document.getElementById('r-cuotas').innerText = numCuotas;
       document.getElementById('r-reservas').innerText = fmt(reservas);
       document.getElementById('r-solca').innerText = fmt(solca);
@@ -225,14 +250,8 @@
       document.getElementById('r-int-seg').innerText = fmt(totalInt + totalDesg);
       document.getElementById('r-total').innerText = fmt(totalCuota);
       document.getElementById('tabla-body').innerHTML = htmlTabla;
-      const socio = document.getElementById('socio').value, asesor = document.getElementById('asesor').value;
-      const freqTxt = document.getElementById('frecuencia').options[document.getElementById('frecuencia').selectedIndex].text;
-      document.getElementById('p-fecha').innerText = new Date().toLocaleDateString('es-EC');
-      document.getElementById('p-socio').innerText = socio; document.getElementById('p-asesor').innerText = asesor;
-      document.getElementById('p-linea').innerText = linea.nombre; document.getElementById('p-operacion').innerText = op.nombre;
-      document.getElementById('p-monto').innerText = fmt(monto); document.getElementById('p-plazo').innerText = plazo + ' meses (' + numCuotas + ' cuotas)';
-      document.getElementById('p-frecuencia').innerText = freqTxt; document.getElementById('p-sistema').innerText = sistema;
-      document.getElementById('f-socio').innerText = socio; document.getElementById('f-asesor').innerText = asesor;
+      document.getElementById('p-monto').innerText = fmt(monto);
+      document.getElementById('p-plazo').innerText = plazo + ' meses (' + numCuotas + ' cuotas)';
     }
     function toggleTarifario() { const p = document.getElementById('panel-tarifario'); p.style.display = p.style.display === 'none' ? 'block' : 'none'; }
     function renderEditorTarifario() {
